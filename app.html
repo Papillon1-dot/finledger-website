@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FinLedger SME — Demo App</title>
+  <title>FinLedger SME Demo App</title>
   <meta name="description" content="Try FinLedger SME: record transactions by text, voice, or receipt photo, watch AI categorize them, and generate bank-ready financial statements." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366F1'/%3E%3Cpath d='M10 22V10h12M10 16h9' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23818CF8'/%3E%3Cstop offset='.5' stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='44' height='44' rx='13' fill='url(%23g)'/%3E%3Crect x='10' y='27' width='7' height='11' rx='2.5' fill='white' opacity='.5'/%3E%3Crect x='20.5' y='21' width='7' height='17' rx='2.5' fill='white' opacity='.75'/%3E%3Crect x='31' y='13' width='7' height='25' rx='2.5' fill='white'/%3E%3Cpath d='M13.5 5.5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z' fill='%236EE7B7'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0B0F1E;
@@ -72,15 +72,9 @@
       letter-spacing: -0.02em;
       color: var(--text);
     }
-    .logo-mark {
-      width: 30px; height: 30px;
-      border-radius: 8px;
-      background: var(--gradient);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .logo-mark { display: inline-flex; flex-shrink: 0; }
+    .logo-mark svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.45)); }
+    .logo:hover .logo-mark svg { transform: rotate(-6deg) scale(1.1); }
     .demo-pill {
       font-size: 0.6875rem;
       font-weight: 700;
@@ -321,6 +315,53 @@
     .insight p strong { color: var(--text); }
 
     .tab-panel[hidden] { display: none; }
+    .tab-panel:not([hidden]) { animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ===== Entrance animations ===== */
+    .quick-add, .cards .card, .tab-panel .panel { animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .cards .card:nth-child(1) { animation-delay: 0.06s; }
+    .cards .card:nth-child(2) { animation-delay: 0.12s; }
+    .cards .card:nth-child(3) { animation-delay: 0.18s; }
+    .cards .card:nth-child(4) { animation-delay: 0.24s; }
+    .tab-panel .panel { animation-delay: 0.15s; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+    .card { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(129, 140, 248, 0.4); box-shadow: 0 12px 30px rgba(99, 102, 241, 0.14); }
+    .insight { animation: rise 0.5s ease both; }
+    .insight:nth-child(1) { animation-delay: 0.04s; }
+    .insight:nth-child(2) { animation-delay: 0.1s; }
+    .insight:nth-child(3) { animation-delay: 0.16s; }
+    .insight:nth-child(4) { animation-delay: 0.22s; }
+    .insight:nth-child(5) { animation-delay: 0.28s; }
+    .insight:nth-child(6) { animation-delay: 0.34s; }
+    .entry { transition: background-color 0.2s ease; }
+    .entry:hover { background: rgba(255, 255, 255, 0.025); }
+
+    /* ===== WhatsApp float ===== */
+    .wa-float {
+      position: fixed;
+      bottom: 22px; right: 22px;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+      animation: waPulse 2.4s ease-out infinite;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .wa-float:hover { transform: scale(1.1) rotate(6deg); }
+    @keyframes waPulse {
+      0% { box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45), 0 0 0 0 rgba(37, 211, 102, 0.45); }
+      70% { box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45), 0 0 0 16px rgba(37, 211, 102, 0); }
+      100% { box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45), 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
 
     .toast {
       position: fixed;
@@ -348,7 +389,7 @@
     .print-only { display: none; }
     @media print {
       body { background: #fff; color: #111; }
-      .topbar, .quick-add, .cards, .tab-panel, .toast, .report-actions { display: none !important; }
+      .topbar, .quick-add, .cards, .tab-panel, .toast, .report-actions, .wa-float { display: none !important; }
       .print-only { display: block; padding: 0; font-size: 12pt; }
       .print-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #6366F1; padding-bottom: 12px; margin-bottom: 24px; }
       .print-head h1 { font-size: 20pt; letter-spacing: -0.02em; color: #1E1B4B; }
@@ -390,12 +431,34 @@
 </head>
 <body>
 
+  <!-- Shared logo gradient definitions -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="finGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#818CF8"/>
+        <stop offset="0.5" stop-color="#6366F1"/>
+        <stop offset="1" stop-color="#7C3AED"/>
+      </linearGradient>
+      <linearGradient id="finShine" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
   <!-- Top bar -->
   <div class="topbar">
     <div class="container topbar-inner">
       <a href="index.html" class="logo" aria-label="Back to FinLedger SME site">
         <span class="logo-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M7 17V5h12M7 11h8"/></svg>
+          <svg width="32" height="32" viewBox="0 0 48 48">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#finGrad)"/>
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#finShine)"/>
+            <rect x="10" y="27" width="7" height="11" rx="2.5" fill="#fff" opacity="0.5"/>
+            <rect x="20.5" y="21" width="7" height="17" rx="2.5" fill="#fff" opacity="0.75"/>
+            <rect x="31" y="13" width="7" height="25" rx="2.5" fill="#fff"/>
+            <path d="M13.5 5.5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#6EE7B7"/>
+          </svg>
         </span>
         FinLedger <span class="demo-pill">DEMO</span>
       </a>
@@ -419,7 +482,7 @@
     <!-- Quick add -->
     <section class="quick-add" aria-labelledby="qa-title">
       <h2 id="qa-title">Record a transaction</h2>
-      <p class="hint">Type it like you'd say it — "Sold 3 bags of rice 45000" — tap the mic to speak, or snap a receipt photo.</p>
+      <p class="hint">Type it the way you would say it, like "Sold 3 bags of rice 45000". Tap the mic to speak, or snap a receipt photo.</p>
       <div class="add-row">
         <input type="text" id="tx-input" placeholder='e.g. "Sold 3 bags of rice 45000"' aria-label="Describe your transaction" />
         <button class="icon-btn" id="mic-btn" aria-label="Record by voice" title="Record by voice">
@@ -448,7 +511,7 @@
         <h2>Ledger <small id="ledger-month"></small></h2>
         <ul class="ledger-list" id="ledger-list"></ul>
         <div class="empty" id="ledger-empty">
-          No transactions yet. Add one above — or
+          No transactions yet. Add one above or
           <br />
           <button class="btn-small" id="seed-btn-2">Load demo data</button>
         </div>
@@ -501,6 +564,11 @@
 
   <!-- Printable bank-ready statements -->
   <div class="print-only" id="print-report" aria-hidden="true"></div>
+
+  <!-- Floating WhatsApp -->
+  <a class="wa-float" href="https://wa.me/2349162771042?text=Hello%20FinLedger!%20I%20tried%20your%20demo%20and%20I%20would%20like%20to%20learn%20more." target="_blank" rel="noopener" aria-label="Chat with the founder on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -768,12 +836,12 @@
         <table>${plRows(t)}</table>
         <h2>Cash Flow Statement</h2>
         <table>${cfRows(t, openingCash)}</table>
-        <h2 class="pagebreak">Balance Sheet — ${today}</h2>
+        <h2 class="pagebreak">Balance Sheet as at ${today}</h2>
         <table>${bsRows(b)}</table>
         <h2>Statement of Owner's Equity</h2>
         <table>${eqRows(b)}</table>
         <div class="print-foot">
-          <span>FinLedger SME — AI-powered financial records for SMEs</span>
+          <span>FinLedger SME · AI powered financial records for SMEs</span>
           <span>Generated from ${monthEntries().length} recorded transactions · ${monthName}</span>
         </div>`;
     }
@@ -799,7 +867,7 @@
           icon: icon('<path d="M12 20V10M18 20V4M6 20v-4"/>'),
           text: ratio > benchmark
             ? `Your cost of goods is <strong>${ratio}% of revenue</strong>. Your sector averages ${benchmark}%. Consider negotiating bulk prices with suppliers or reviewing your selling prices to close the gap.`
-            : `Your cost of goods is <strong>${ratio}% of revenue</strong> — better than the ${benchmark}% sector average. Your margins are healthy; this is a strong story for lenders.`,
+            : `Your cost of goods is <strong>${ratio}% of revenue</strong>, better than the ${benchmark}% sector average. Your margins are healthy and that is a strong story for lenders.`,
         });
       }
 
@@ -812,13 +880,13 @@
           insights.push({
             cls: 'warn', title: 'Performance diagnostics',
             icon: icon('<path d="M3 3v18h18"/><path d="M7 10l4 4 4-4 5 6"/>'),
-            text: `Your revenue fell <strong>${Math.abs(change)}%</strong> in week ${last.i + 1} compared to week ${prev.i + 1}. Review what changed — stock levels, prices, or customer traffic — and act early.`,
+            text: `Your revenue fell <strong>${Math.abs(change)}%</strong> in week ${last.i + 1} compared to week ${prev.i + 1}. Review what changed (stock levels, prices, or customer traffic) and act early.`,
           });
         } else if (change >= 5) {
           insights.push({
             cls: 'good', title: 'Performance diagnostics',
             icon: icon('<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>'),
-            text: `Revenue grew <strong>${change}%</strong> in week ${last.i + 1} versus week ${prev.i + 1}. Whatever you changed — keep doing it. Consider stocking up to meet the higher demand.`,
+            text: `Revenue grew <strong>${change}%</strong> in week ${last.i + 1} versus week ${prev.i + 1}. Whatever you changed, keep doing it. Consider stocking up to meet the higher demand.`,
           });
         }
       }
@@ -831,7 +899,7 @@
           insights.push({
             cls: 'warn', title: 'Debt service alert',
             icon: icon('<path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>'),
-            text: `Loan repayments are taking <strong>${ratio}% of your net profit</strong> this month. Above 40% is risky — avoid new borrowing until this comes down.`,
+            text: `Loan repayments are taking <strong>${ratio}% of your net profit</strong> this month. Above 40% is risky. Avoid new borrowing until this comes down.`,
           });
         }
       }
@@ -843,13 +911,13 @@
           insights.push({
             cls: 'good', title: 'Credit readiness',
             icon: icon('<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'),
-            text: `You've recorded activity on <strong>${days} different days</strong> this month. Based on your revenue pattern, you may qualify for a business loan of around <strong>${fmt(loanEst)}</strong>. Keep recording — 3 full months of records is what lenders want to see.`,
+            text: `You've recorded activity on <strong>${days} different days</strong> this month. Based on your revenue pattern, you may qualify for a business loan of around <strong>${fmt(loanEst)}</strong>. Keep recording. Lenders want to see 3 full months of records.`,
           });
         } else {
           insights.push({
             cls: '', title: 'Credit readiness',
             icon: icon('<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'),
-            text: `You've recorded <strong>${days} day${days === 1 ? '' : 's'}</strong> of activity so far. Consistent daily records are the fastest path to a bankable financial identity — keep going.`,
+            text: `You've recorded <strong>${days} day${days === 1 ? '' : 's'}</strong> of activity so far. Consistent daily records are the fastest path to a bankable financial identity. Keep going.`,
           });
         }
       }
@@ -861,7 +929,7 @@
           insights.push({
             cls: '', title: 'Growth projection',
             icon: icon('<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>'),
-            text: `A <strong>15% sales increase</strong> would improve your monthly net profit by about <strong>${fmt(uplift)}</strong> at your current margins. Small daily targets — one extra customer, one upsell — get you there.`,
+            text: `A <strong>15% sales increase</strong> would improve your monthly net profit by about <strong>${fmt(uplift)}</strong> at your current margins. Small daily targets like one extra customer or one upsell get you there.`,
           });
         }
       }
@@ -923,7 +991,7 @@
         .map(([desc, amount, category, d], i) => ({ id: 'demo-' + i, desc, amount, category, date: day(d) }));
       save();
       render();
-      toast('Demo data loaded — explore the Statements and Advisor tabs.');
+      toast('Demo data loaded. Explore the Statements and Advisor tabs.');
     }
 
     // ===================== Voice input (Layer 1) =====================
@@ -950,7 +1018,7 @@
         addFromInput();
       };
       rec.onerror = (ev) => {
-        feedback(ev.error === 'not-allowed' ? 'Microphone access was blocked.' : 'Could not hear you — try again or type it.', 'err');
+        feedback(ev.error === 'not-allowed' ? 'Microphone access was blocked.' : 'Could not hear you. Try again or type it.', 'err');
       };
       rec.onend = () => {
         recognizing = false;
@@ -1043,15 +1111,15 @@
         const result = await withTimeout(worker.recognize(file), 60_000);
         const { amount, merchant } = extractFromReceipt(result.data.text || '');
         if (!amount) {
-          feedback("Couldn't find an amount on that receipt — type the transaction instead.", 'err');
+          feedback('Could not find an amount on that receipt. Type the transaction instead.', 'err');
           return;
         }
-        const desc = merchant ? `Bought goods — ${merchant} ${amount}` : `Bought goods (receipt) ${amount}`;
+        const desc = merchant ? `Bought goods from ${merchant} ${amount}` : `Bought goods (receipt) ${amount}`;
         $('tx-input').value = desc;
         $('tx-input').focus();
-        feedback(`We read ${fmt(amount)}${merchant ? ' from ' + merchant : ''} — edit if needed, then press Add.`, 'ok');
+        feedback(`We read ${fmt(amount)}${merchant ? ' from ' + merchant : ''}. Edit if needed, then press Add.`, 'ok');
       } catch (err) {
-        feedback('Could not read that image — check your connection and try again, or type it.', 'err');
+        feedback('Could not read that image. Check your connection and try again, or type it.', 'err');
       } finally {
         photoBtn.disabled = false;
         photoBtn.classList.remove('working');
@@ -1071,14 +1139,14 @@
     function addFromInput() {
       const input = $('tx-input');
       const text = input.value.trim();
-      if (!text) { feedback('Describe the transaction first — include the amount.', 'err'); input.focus(); return; }
+      if (!text) { feedback('Describe the transaction first and include the amount.', 'err'); input.focus(); return; }
       const tx = parseTransaction(text);
-      if (!tx) { feedback("Couldn't find an amount. Include a number, e.g. \"Sold rice 25000\" or \"Bought stock 25k\".", 'err'); input.focus(); return; }
+      if (!tx) { feedback('Could not find an amount. Include a number like "Sold rice 25000" or "Bought stock 25k".', 'err'); input.focus(); return; }
       entries.push(tx);
       save();
       render();
       input.value = '';
-      feedback(`Recorded: ${fmt(tx.amount)} — ${tx.category}. (You can change the category in the ledger.)`, 'ok');
+      feedback(`Recorded ${fmt(tx.amount)} as ${tx.category}. You can change the category in the ledger.`, 'ok');
     }
 
     $('add-btn').addEventListener('click', addFromInput);
