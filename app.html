@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FinLedger SME — Demo App</title>
+  <meta name="description" content="Try FinLedger SME: record transactions by text, voice, or receipt photo, watch AI categorize them, and generate bank-ready financial statements." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366F1'/%3E%3Cpath d='M10 22V10h12M10 16h9' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0B0F1E;
+      --bg-raised: #111729;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F1F5F9;
+      --text-muted: #A5B0C4;
+      --text-faint: #7C8AA5;
+      --primary: #6366F1;
+      --primary-light: #818CF8;
+      --accent: #8B5CF6;
+      --success: #34D399;
+      --danger: #F87171;
+      --warning: #FBBF24;
+      --gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary-light); text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; border-radius: 4px; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+
+    /* ===== Header ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 30, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.0625rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .logo-mark {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .demo-pill {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: #FDE68A;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .tabs { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      min-height: 40px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .tab:hover { color: var(--text); }
+    .tab[aria-selected="true"] { background: var(--gradient); color: #fff; }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-small {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-small:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(129, 140, 248, 0.5); }
+
+    main { padding: 28px 0 80px; }
+
+    /* ===== Quick add ===== */
+    .quick-add {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .quick-add h2 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .quick-add .hint { font-size: 0.8125rem; color: var(--text-faint); margin-bottom: 14px; }
+    .add-row { display: flex; gap: 10px; }
+    .add-row input[type="text"] {
+      flex: 1;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s ease;
+    }
+    .add-row input[type="text"]::placeholder { color: var(--text-faint); }
+    .add-row input[type="text"]:focus { outline: none; border-color: var(--primary-light); }
+    .icon-btn {
+      width: 50px; height: 50px;
+      flex-shrink: 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .icon-btn:disabled { opacity: 0.5; cursor: wait; }
+    .icon-btn.recording { background: rgba(248, 113, 113, 0.2); border-color: var(--danger); animation: recpulse 1.2s ease-in-out infinite; }
+    @keyframes recpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,0.4);} 50% { box-shadow: 0 0 0 8px rgba(248,113,113,0);} }
+    .icon-btn.working { border-color: var(--primary-light); }
+    .icon-btn.working svg { animation: spin 1.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-add {
+      min-height: 50px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--gradient);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+    .btn-add:hover { opacity: 0.9; }
+    .add-feedback { margin-top: 10px; font-size: 0.875rem; min-height: 1.4em; color: var(--text-muted); }
+    .add-feedback.ok { color: var(--success); }
+    .add-feedback.err { color: var(--danger); }
+
+    /* ===== Summary cards ===== */
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card .label { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); margin-bottom: 6px; }
+    .card .value { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
+    .value.pos { color: var(--success); }
+    .value.neg { color: var(--danger); }
+
+    /* ===== Panels ===== */
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+    .panel h2 { font-size: 1.0625rem; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.01em; }
+    .panel h2 small { font-weight: 500; color: var(--text-faint); font-size: 0.8125rem; margin-left: 8px; }
+
+    /* Ledger */
+    .ledger-list { list-style: none; }
+    .entry {
+      display: grid;
+      grid-template-columns: 88px 1fr auto auto 36px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .entry:last-child { border-bottom: none; }
+    .entry .date { font-size: 0.8125rem; color: var(--text-faint); }
+    .entry .desc { font-size: 0.9375rem; }
+    .entry select {
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #C7D2FE;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+      max-width: 180px;
+    }
+    .entry .amt { font-weight: 700; font-size: 0.9375rem; text-align: right; min-width: 110px; }
+    .amt.in { color: var(--success); }
+    .amt.out { color: var(--danger); }
+    .entry .del {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-faint);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .entry .del:hover { background: rgba(248, 113, 113, 0.15); color: var(--danger); }
+    .empty { text-align: center; color: var(--text-faint); padding: 36px 16px; font-size: 0.9375rem; }
+    .empty .btn-small { margin-top: 14px; }
+
+    /* Charts & statements */
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 0.8125rem; }
+    .bar-row .name { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 10px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--gradient); border-radius: 999px; transition: width 0.4s ease; }
+    .bar-row .pct { text-align: right; color: var(--text-faint); font-weight: 600; }
+
+    table.fin { width: 100%; border-collapse: collapse; }
+    table.fin td, table.fin th { padding: 10px 8px; font-size: 0.9375rem; border-bottom: 1px solid var(--border); text-align: left; }
+    table.fin td:last-child, table.fin th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.fin tr.total td { font-weight: 800; border-top: 2px solid var(--border-strong); border-bottom: none; }
+    table.fin tr.section td { font-weight: 700; color: var(--primary-light); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; border-bottom: none; padding-top: 16px; }
+    table.fin tr.sub td { color: var(--text-muted); }
+    table.fin tr.subtotal td { font-weight: 700; }
+    table.fin td.pos { color: var(--success); font-weight: 700; }
+    table.fin td.neg { color: var(--danger); font-weight: 700; }
+
+    .report-actions { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .btn-primary-lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--gradient);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .btn-primary-lg:hover { opacity: 0.9; }
+    .balance-ok { font-size: 0.8125rem; color: var(--success); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Advisor */
+    .insight {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: rgba(99, 102, 241, 0.07);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .insight.warn { background: rgba(251, 191, 36, 0.07); border-color: rgba(251, 191, 36, 0.3); }
+    .insight.good { background: rgba(52, 211, 153, 0.07); border-color: rgba(52, 211, 153, 0.3); }
+    .insight-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .insight h3 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary-light); margin-bottom: 4px; }
+    .insight p { font-size: 0.9375rem; color: var(--text-muted); }
+    .insight p strong { color: var(--text); }
+
+    .tab-panel[hidden] { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-raised);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.875rem;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ===== Print: bank-ready statements ===== */
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; color: #111; }
+      .topbar, .quick-add, .cards, .tab-panel, .toast, .report-actions { display: none !important; }
+      .print-only { display: block; padding: 0; font-size: 12pt; }
+      .print-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #6366F1; padding-bottom: 12px; margin-bottom: 24px; }
+      .print-head h1 { font-size: 20pt; letter-spacing: -0.02em; color: #1E1B4B; }
+      .print-head .sub { color: #555; font-size: 10pt; margin-top: 2px; }
+      .print-head .brand { font-weight: 800; color: #6366F1; font-size: 14pt; }
+      .print-only h2 { font-size: 13pt; color: #1E1B4B; margin: 22px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+      .print-only table { width: 100%; border-collapse: collapse; }
+      .print-only td, .print-only th { padding: 6px 8px; font-size: 10.5pt; border-bottom: 1px solid #eee; text-align: left; }
+      .print-only td:last-child, .print-only th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+      .print-only tr.total td { font-weight: 800; border-top: 2px solid #333; border-bottom: 2px double #333; }
+      .print-only tr.section td { font-weight: 700; color: #4338CA; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: none; padding-top: 12px; }
+      .print-only tr.subtotal td { font-weight: 700; }
+      .print-only .pagebreak { page-break-before: always; }
+      .print-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ddd; font-size: 9pt; color: #777; display: flex; justify-content: space-between; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 820px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .charts { grid-template-columns: 1fr; }
+      .topbar-inner { justify-content: center; }
+    }
+    @media (max-width: 560px) {
+      .add-row { flex-wrap: wrap; }
+      .add-row input[type="text"] { min-width: 100%; }
+      .btn-add { flex: 1; }
+      .entry { grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; }
+      .entry .date { grid-column: 1; grid-row: 2; }
+      .entry .desc { grid-column: 1; grid-row: 1; }
+      .entry select { grid-column: 1; grid-row: 3; justify-self: start; }
+      .entry .amt { grid-column: 2; grid-row: 1; }
+      .entry .del { grid-column: 2; grid-row: 2; justify-self: end; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="logo" aria-label="Back to FinLedger SME site">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M7 17V5h12M7 11h8"/></svg>
+        </span>
+        FinLedger <span class="demo-pill">DEMO</span>
+      </a>
+      <div class="tabs" role="tablist" aria-label="App sections">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="panel-ledger" id="tab-ledger">Ledger</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report">Statements</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-advisor" id="tab-advisor">Advisor</button>
+      </div>
+      <div class="top-actions">
+        <button class="btn-small" id="seed-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-6.22-8.56"/><path d="M21 3v6h-6"/></svg>
+          Load demo data
+        </button>
+        <button class="btn-small" id="clear-btn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- Quick add -->
+    <section class="quick-add" aria-labelledby="qa-title">
+      <h2 id="qa-title">Record a transaction</h2>
+      <p class="hint">Type it like you'd say it — "Sold 3 bags of rice 45000" — tap the mic to speak, or snap a receipt photo.</p>
+      <div class="add-row">
+        <input type="text" id="tx-input" placeholder='e.g. "Sold 3 bags of rice 45000"' aria-label="Describe your transaction" />
+        <button class="icon-btn" id="mic-btn" aria-label="Record by voice" title="Record by voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg>
+        </button>
+        <button class="icon-btn" id="photo-btn" aria-label="Read a receipt photo" title="Read a receipt photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <input type="file" id="photo-input" class="sr-only" accept="image/*" capture="environment" aria-hidden="true" tabindex="-1" />
+        <button class="btn-add" id="add-btn">Add</button>
+      </div>
+      <p class="add-feedback" id="add-feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Summary cards -->
+    <div class="cards" aria-label="This month at a glance">
+      <div class="card"><div class="label">Money in</div><div class="value pos" id="card-in">₦0</div></div>
+      <div class="card"><div class="label">Money out</div><div class="value neg" id="card-out">₦0</div></div>
+      <div class="card"><div class="label">Net profit</div><div class="value" id="card-net">₦0</div></div>
+      <div class="card"><div class="label">Transactions</div><div class="value" id="card-count">0</div></div>
+    </div>
+
+    <!-- Ledger tab -->
+    <div class="tab-panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger">
+      <section class="panel">
+        <h2>Ledger <small id="ledger-month"></small></h2>
+        <ul class="ledger-list" id="ledger-list"></ul>
+        <div class="empty" id="ledger-empty">
+          No transactions yet. Add one above — or
+          <br />
+          <button class="btn-small" id="seed-btn-2">Load demo data</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Statements tab -->
+    <div class="tab-panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <div class="report-actions">
+        <button class="btn-primary-lg" id="pdf-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Download PDF report
+        </button>
+        <span class="balance-ok" id="balance-check"></span>
+      </div>
+      <section class="panel">
+        <h2>Income statement <small id="report-month-1"></small></h2>
+        <table class="fin" id="pl-table"></table>
+      </section>
+      <div class="charts">
+        <section class="panel">
+          <h2>Cash flow statement <small id="report-month-2"></small></h2>
+          <table class="fin" id="cf-table"></table>
+        </section>
+        <section class="panel">
+          <h2>Balance sheet <small id="bs-date"></small></h2>
+          <table class="fin" id="bs-table"></table>
+        </section>
+      </div>
+      <div class="charts">
+        <section class="panel">
+          <h2>Statement of owner's equity</h2>
+          <table class="fin" id="eq-table"></table>
+        </section>
+        <section class="panel">
+          <h2>Expense breakdown <small>% of revenue</small></h2>
+          <div id="expense-bars"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Advisor tab -->
+    <div class="tab-panel" id="panel-advisor" role="tabpanel" aria-labelledby="tab-advisor" hidden>
+      <section class="panel">
+        <h2>Your AI business advisor</h2>
+        <div id="insights"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Printable bank-ready statements -->
+  <div class="print-only" id="print-report" aria-hidden="true"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // ===================== Categories =====================
+    const CATS = [
+      'Sales Revenue', 'Other Income',                         // P&L income
+      'Cost of Goods Sold', 'Operating Expenses',              // P&L expenses
+      'Capital Expenditure',                                   // investing
+      'Loan Received', 'Loan Repayments',                      // financing
+      'Owner Capital', 'Owner Drawings',                       // equity
+    ];
+    const CASH_IN = new Set(['Sales Revenue', 'Other Income', 'Loan Received', 'Owner Capital']);
+    const REVENUE = new Set(['Sales Revenue', 'Other Income']);
+    const STORAGE_KEY = 'finledger-demo-ledger';
+
+    let entries = [];
+    try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { entries = []; }
+    // Migrate any pre-existing entries with unknown categories
+    entries.forEach((e) => { if (!CATS.includes(e.category)) e.category = 'Operating Expenses'; });
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    const fmt = (n) => (n < 0 ? '−₦' : '₦') + Math.abs(Math.round(n)).toLocaleString('en-NG');
+    const paren = (n) => n > 0 ? `(${fmt(n)})` : fmt(0);
+    const monthName = new Date().toLocaleString('en-NG', { month: 'long', year: 'numeric' });
+
+    // ===================== Parsing engine (Layer 2) =====================
+    const CAT_KEYWORDS = [
+      ['Loan Repayments', /\b(repa(y|id|yment)|loan repayment|paid .*loan|interest|installment)\b/i],
+      ['Loan Received', /\b(borrowed|took (a )?loan|got (a )?loan|collected (a )?loan|loan (received|from|collected)|cooperative loan|opay loan)\b/i],
+      ['Owner Drawings', /\b(drawings?|personal use|chop money|family use|took .*for (myself|home|family)|withdrew .*personal)\b/i],
+      ['Owner Capital', /\b(capital|invested|investment|personal savings|my savings|own money|started with)\b/i],
+      ['Other Income', /\b(commission|interest received|gift|grant|other income|refund received)\b/i],
+      ['Capital Expenditure', /\b(machine|equipment|generator|fridge|freezer|grinder|sewing|laptop|vehicle|van|motorcycle|keke|shop fitting)\b/i],
+      ['Cost of Goods Sold', /\b(bought|buy|restock(ed)?|stock(ed)?|goods|supplier|raw material|materials?|purchase[ds]?|wholesale)\b/i],
+      ['Operating Expenses', /\b(rent|nepa|electricity|light bill|fuel|diesel|petrol|transport(ation)?|airtime|data|salary|salaries|wages?|levy|tax(es)?|cleaning|repairs?|maintenance|union|advert(ising)?|market fee)\b/i],
+      ['Sales Revenue', /\b(sold|sale[s]?|customer|received|payment received|paid me|income|revenue|supplied)\b/i],
+    ];
+
+    function parseAmount(text) {
+      const m = text.replace(/,/g, '').match(/(?:₦|n|ngn)?\s*(\d+(?:\.\d+)?)\s*(k|m)?\b(?!\S*\d)/gi);
+      if (!m) return null;
+      const last = m[m.length - 1];
+      const parts = last.match(/(\d+(?:\.\d+)?)\s*(k|m)?/i);
+      let val = parseFloat(parts[1]);
+      const suffix = (parts[2] || '').toLowerCase();
+      if (suffix === 'k') val *= 1_000;
+      if (suffix === 'm') val *= 1_000_000;
+      return val > 0 ? val : null;
+    }
+
+    function guessCategory(text) {
+      for (const [cat, re] of CAT_KEYWORDS) {
+        if (re.test(text)) return cat;
+      }
+      return 'Sales Revenue';
+    }
+
+    function parseTransaction(text) {
+      const amount = parseAmount(text);
+      if (!amount) return null;
+      const category = guessCategory(text);
+      const desc = text.trim().replace(/\s+/g, ' ');
+      return { id: Date.now() + Math.random().toString(36).slice(2, 7), desc, amount, category, date: new Date().toISOString().slice(0, 10) };
+    }
+
+    // ===================== Derived data =====================
+    function monthEntries() {
+      const ym = new Date().toISOString().slice(0, 7);
+      return entries.filter((e) => e.date.startsWith(ym));
+    }
+
+    function totalsOf(list) {
+      const t = { in: 0, out: 0, byCat: {} };
+      CATS.forEach((c) => (t.byCat[c] = 0));
+      for (const e of list) {
+        t.byCat[e.category] += e.amount;
+        if (CASH_IN.has(e.category)) t.in += e.amount;
+        else t.out += e.amount;
+      }
+      // Operating net profit (proper P&L: excludes financing, capex, drawings)
+      t.revenue = t.byCat['Sales Revenue'] + t.byCat['Other Income'];
+      t.gross = t.revenue - t.byCat['Cost of Goods Sold'];
+      t.netProfit = t.gross - t.byCat['Operating Expenses'];
+      t.cashNet = t.in - t.out;
+      return t;
+    }
+
+    function weeklySales(list) {
+      const weeks = [0, 0, 0, 0, 0];
+      for (const e of list) {
+        if (e.category !== 'Sales Revenue') continue;
+        const day = parseInt(e.date.slice(8, 10), 10);
+        weeks[Math.min(4, Math.floor((day - 1) / 7))] += e.amount;
+      }
+      return weeks;
+    }
+
+    // ===================== Rendering =====================
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const list = monthEntries();
+      const t = totalsOf(list);
+      const all = totalsOf(entries);
+
+      $('ledger-month').textContent = monthName;
+      $('report-month-1').textContent = monthName;
+      $('report-month-2').textContent = monthName;
+      $('bs-date').textContent = 'as at ' + new Date().toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      $('card-in').textContent = fmt(t.in);
+      $('card-out').textContent = fmt(t.out);
+      const netEl = $('card-net');
+      netEl.textContent = fmt(t.netProfit);
+      netEl.className = 'value ' + (t.netProfit >= 0 ? 'pos' : 'neg');
+      $('card-count').textContent = String(list.length);
+
+      // Ledger
+      const ul = $('ledger-list');
+      ul.innerHTML = '';
+      $('ledger-empty').style.display = list.length ? 'none' : 'block';
+      [...list].sort((a, b) => b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1)).forEach((e) => {
+        const li = document.createElement('li');
+        li.className = 'entry';
+        const isIn = CASH_IN.has(e.category);
+        li.innerHTML = `
+          <span class="date">${new Date(e.date + 'T12:00:00').toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</span>
+          <span class="desc"></span>
+          <select aria-label="Category"></select>
+          <span class="amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '−'}${fmt(e.amount)}</span>
+          <button class="del" aria-label="Delete entry">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg>
+          </button>`;
+        li.querySelector('.desc').textContent = e.desc;
+        const sel = li.querySelector('select');
+        CATS.forEach((c) => {
+          const o = document.createElement('option');
+          o.value = c; o.textContent = c; o.selected = c === e.category;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', () => { e.category = sel.value; save(); render(); });
+        li.querySelector('.del').addEventListener('click', () => {
+          entries = entries.filter((x) => x.id !== e.id);
+          save(); render();
+        });
+        ul.appendChild(li);
+      });
+
+      renderStatements(t, all);
+      renderAdvisor(list, t);
+    }
+
+    // ===================== Financial statements =====================
+    function plRows(t) {
+      const gm = t.revenue ? Math.round((t.gross / t.revenue) * 100) : 0;
+      const nm = t.revenue ? Math.round((t.netProfit / t.revenue) * 100) : 0;
+      return `
+        <tr class="section"><td colspan="2">Revenue</td></tr>
+        <tr class="sub"><td>Sales revenue</td><td>${fmt(t.byCat['Sales Revenue'])}</td></tr>
+        <tr class="sub"><td>Other income</td><td>${fmt(t.byCat['Other Income'])}</td></tr>
+        <tr class="subtotal"><td>Total revenue</td><td>${fmt(t.revenue)}</td></tr>
+        <tr class="sub"><td>Cost of goods sold</td><td>${paren(t.byCat['Cost of Goods Sold'])}</td></tr>
+        <tr class="subtotal"><td>Gross profit <span style="color:var(--text-faint);font-weight:500">· ${gm}% margin</span></td><td>${fmt(t.gross)}</td></tr>
+        <tr class="sub"><td>Operating expenses</td><td>${paren(t.byCat['Operating Expenses'])}</td></tr>
+        <tr class="total"><td>Net profit <span style="color:var(--text-faint);font-weight:500">· ${nm}% margin</span></td><td class="${t.netProfit >= 0 ? 'pos' : 'neg'}">${fmt(t.netProfit)}</td></tr>`;
+    }
+
+    function cfRows(t, openingCash) {
+      const operating = t.revenue - t.byCat['Cost of Goods Sold'] - t.byCat['Operating Expenses'];
+      const investing = -t.byCat['Capital Expenditure'];
+      const financing = t.byCat['Loan Received'] + t.byCat['Owner Capital'] - t.byCat['Loan Repayments'] - t.byCat['Owner Drawings'];
+      const net = operating + investing + financing;
+      return `
+        <tr class="section"><td colspan="2">Operating activities</td></tr>
+        <tr class="sub"><td>Cash from sales &amp; other income</td><td>${fmt(t.revenue)}</td></tr>
+        <tr class="sub"><td>Payments for goods</td><td>${paren(t.byCat['Cost of Goods Sold'])}</td></tr>
+        <tr class="sub"><td>Operating expenses paid</td><td>${paren(t.byCat['Operating Expenses'])}</td></tr>
+        <tr class="subtotal"><td>Net cash from operations</td><td>${fmt(operating)}</td></tr>
+        <tr class="section"><td colspan="2">Investing activities</td></tr>
+        <tr class="sub"><td>Equipment &amp; asset purchases</td><td>${paren(t.byCat['Capital Expenditure'])}</td></tr>
+        <tr class="section"><td colspan="2">Financing activities</td></tr>
+        <tr class="sub"><td>Loans received</td><td>${fmt(t.byCat['Loan Received'])}</td></tr>
+        <tr class="sub"><td>Loan repayments</td><td>${paren(t.byCat['Loan Repayments'])}</td></tr>
+        <tr class="sub"><td>Owner capital introduced</td><td>${fmt(t.byCat['Owner Capital'])}</td></tr>
+        <tr class="sub"><td>Owner drawings</td><td>${paren(t.byCat['Owner Drawings'])}</td></tr>
+        <tr class="subtotal"><td>Net cash from financing</td><td>${fmt(financing)}</td></tr>
+        <tr class="sub"><td>Cash at start of month</td><td>${fmt(openingCash)}</td></tr>
+        <tr class="total"><td>Cash at end of month</td><td class="${openingCash + net >= 0 ? 'pos' : 'neg'}">${fmt(openingCash + net)}</td></tr>`;
+    }
+
+    function bsData(all) {
+      const cash = all.cashNet;
+      const fixedAssets = all.byCat['Capital Expenditure'];
+      const totalAssets = cash + fixedAssets;
+      const loans = all.byCat['Loan Received'] - all.byCat['Loan Repayments'];
+      const capital = all.byCat['Owner Capital'];
+      const drawings = all.byCat['Owner Drawings'];
+      const retained = all.netProfit;
+      const totalEquity = capital - drawings + retained;
+      return { cash, fixedAssets, totalAssets, loans, capital, drawings, retained, totalEquity, totalLE: loans + totalEquity };
+    }
+
+    function bsRows(b) {
+      return `
+        <tr class="section"><td colspan="2">Assets</td></tr>
+        <tr class="sub"><td>Cash on hand</td><td>${fmt(b.cash)}</td></tr>
+        <tr class="sub"><td>Equipment &amp; fixed assets</td><td>${fmt(b.fixedAssets)}</td></tr>
+        <tr class="subtotal"><td>Total assets</td><td>${fmt(b.totalAssets)}</td></tr>
+        <tr class="section"><td colspan="2">Liabilities</td></tr>
+        <tr class="sub"><td>Loans outstanding</td><td>${fmt(b.loans)}</td></tr>
+        <tr class="section"><td colspan="2">Owner's equity</td></tr>
+        <tr class="sub"><td>Owner capital</td><td>${fmt(b.capital)}</td></tr>
+        <tr class="sub"><td>Owner drawings</td><td>${paren(b.drawings)}</td></tr>
+        <tr class="sub"><td>Retained profit</td><td>${fmt(b.retained)}</td></tr>
+        <tr class="subtotal"><td>Total equity</td><td>${fmt(b.totalEquity)}</td></tr>
+        <tr class="total"><td>Total liabilities + equity</td><td>${fmt(b.totalLE)}</td></tr>`;
+    }
+
+    function eqRows(b) {
+      return `
+        <tr class="sub"><td>Capital introduced</td><td>${fmt(b.capital)}</td></tr>
+        <tr class="sub"><td>Net profit for the period</td><td>${fmt(b.retained)}</td></tr>
+        <tr class="sub"><td>Owner drawings</td><td>${paren(b.drawings)}</td></tr>
+        <tr class="total"><td>Closing owner's equity</td><td class="${b.totalEquity >= 0 ? 'pos' : 'neg'}">${fmt(b.totalEquity)}</td></tr>`;
+    }
+
+    function renderStatements(t, all) {
+      // Opening cash = all-time cash position minus this month's net cash movement
+      const openingCash = all.cashNet - t.cashNet;
+      const b = bsData(all);
+
+      $('pl-table').innerHTML = plRows(t);
+      $('cf-table').innerHTML = cfRows(t, openingCash);
+      $('bs-table').innerHTML = bsRows(b);
+      $('eq-table').innerHTML = eqRows(b);
+      $('balance-check').innerHTML = Math.abs(b.totalAssets - b.totalLE) < 1
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Balance sheet balances`
+        : '';
+
+      const rev = t.revenue || 1;
+      const expCats = ['Cost of Goods Sold', 'Operating Expenses', 'Loan Repayments', 'Capital Expenditure', 'Owner Drawings'];
+      $('expense-bars').innerHTML = expCats.map((c) => {
+        const pct = Math.min(100, Math.round((t.byCat[c] / rev) * 100));
+        return `<div class="bar-row">
+          <span class="name">${c}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="pct">${pct}%</span>
+        </div>`;
+      }).join('');
+
+      // Printable bank-ready pack
+      const today = new Date().toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' });
+      $('print-report').innerHTML = `
+        <div class="print-head">
+          <div>
+            <h1>Financial Statements</h1>
+            <p class="sub">${monthName} · Prepared ${today} · Generated by FinLedger SME</p>
+          </div>
+          <div class="brand">FinLedger</div>
+        </div>
+        <h2>Income Statement (Profit &amp; Loss)</h2>
+        <table>${plRows(t)}</table>
+        <h2>Cash Flow Statement</h2>
+        <table>${cfRows(t, openingCash)}</table>
+        <h2 class="pagebreak">Balance Sheet — ${today}</h2>
+        <table>${bsRows(b)}</table>
+        <h2>Statement of Owner's Equity</h2>
+        <table>${eqRows(b)}</table>
+        <div class="print-foot">
+          <span>FinLedger SME — AI-powered financial records for SMEs</span>
+          <span>Generated from ${monthEntries().length} recorded transactions · ${monthName}</span>
+        </div>`;
+    }
+
+    // ===================== Advisor (Layer 4, rule-based demo) =====================
+    function renderAdvisor(list, t) {
+      const box = $('insights');
+      const insights = [];
+      const sales = t.byCat['Sales Revenue'];
+      const icon = (path) => `<span class="insight-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+
+      if (!list.length) {
+        box.innerHTML = '<p class="empty">Record a few transactions (or load demo data) and your AI advisor will start talking.</p>';
+        return;
+      }
+
+      if (sales > 0 && t.byCat['Cost of Goods Sold'] > 0) {
+        const ratio = Math.round((t.byCat['Cost of Goods Sold'] / sales) * 100);
+        const benchmark = 45;
+        insights.push({
+          cls: ratio > benchmark ? 'warn' : 'good',
+          title: 'Benchmark alert',
+          icon: icon('<path d="M12 20V10M18 20V4M6 20v-4"/>'),
+          text: ratio > benchmark
+            ? `Your cost of goods is <strong>${ratio}% of revenue</strong>. Your sector averages ${benchmark}%. Consider negotiating bulk prices with suppliers or reviewing your selling prices to close the gap.`
+            : `Your cost of goods is <strong>${ratio}% of revenue</strong> — better than the ${benchmark}% sector average. Your margins are healthy; this is a strong story for lenders.`,
+        });
+      }
+
+      const weeks = weeklySales(list);
+      const active = weeks.map((v, i) => ({ v, i })).filter((w) => w.v > 0);
+      if (active.length >= 2) {
+        const last = active[active.length - 1], prev = active[active.length - 2];
+        const change = Math.round(((last.v - prev.v) / prev.v) * 100);
+        if (change <= -5) {
+          insights.push({
+            cls: 'warn', title: 'Performance diagnostics',
+            icon: icon('<path d="M3 3v18h18"/><path d="M7 10l4 4 4-4 5 6"/>'),
+            text: `Your revenue fell <strong>${Math.abs(change)}%</strong> in week ${last.i + 1} compared to week ${prev.i + 1}. Review what changed — stock levels, prices, or customer traffic — and act early.`,
+          });
+        } else if (change >= 5) {
+          insights.push({
+            cls: 'good', title: 'Performance diagnostics',
+            icon: icon('<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>'),
+            text: `Revenue grew <strong>${change}%</strong> in week ${last.i + 1} versus week ${prev.i + 1}. Whatever you changed — keep doing it. Consider stocking up to meet the higher demand.`,
+          });
+        }
+      }
+
+      // Debt service check
+      const loans = t.byCat['Loan Repayments'];
+      if (loans > 0 && t.netProfit > 0) {
+        const ratio = Math.round((loans / t.netProfit) * 100);
+        if (ratio > 40) {
+          insights.push({
+            cls: 'warn', title: 'Debt service alert',
+            icon: icon('<path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>'),
+            text: `Loan repayments are taking <strong>${ratio}% of your net profit</strong> this month. Above 40% is risky — avoid new borrowing until this comes down.`,
+          });
+        }
+      }
+
+      const days = new Set(list.map((e) => e.date)).size;
+      if (sales > 0) {
+        if (days >= 10) {
+          const loanEst = Math.round((sales * 0.6) / 50000) * 50000 || 50000;
+          insights.push({
+            cls: 'good', title: 'Credit readiness',
+            icon: icon('<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'),
+            text: `You've recorded activity on <strong>${days} different days</strong> this month. Based on your revenue pattern, you may qualify for a business loan of around <strong>${fmt(loanEst)}</strong>. Keep recording — 3 full months of records is what lenders want to see.`,
+          });
+        } else {
+          insights.push({
+            cls: '', title: 'Credit readiness',
+            icon: icon('<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'),
+            text: `You've recorded <strong>${days} day${days === 1 ? '' : 's'}</strong> of activity so far. Consistent daily records are the fastest path to a bankable financial identity — keep going.`,
+          });
+        }
+      }
+
+      if (sales > 0 && t.netProfit !== 0) {
+        const grossMarginRate = Math.max(0, t.gross / Math.max(1, t.revenue));
+        const uplift = Math.round(sales * 0.15 * grossMarginRate);
+        if (uplift > 0) {
+          insights.push({
+            cls: '', title: 'Growth projection',
+            icon: icon('<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>'),
+            text: `A <strong>15% sales increase</strong> would improve your monthly net profit by about <strong>${fmt(uplift)}</strong> at your current margins. Small daily targets — one extra customer, one upsell — get you there.`,
+          });
+        }
+      }
+
+      if (t.netProfit < 0) {
+        insights.push({
+          cls: 'warn', title: 'Profitability alert',
+          icon: icon('<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/>'),
+          text: `Your operating costs exceeded revenue by <strong>${fmt(Math.abs(t.netProfit))}</strong> this month. Review your two biggest expense lines this week and set a daily sales target.`,
+        });
+      }
+
+      box.innerHTML = insights.map((i) => `
+        <div class="insight ${i.cls}">
+          ${i.icon}
+          <div><h3>${i.title}</h3><p>${i.text}</p></div>
+        </div>`).join('');
+    }
+
+    // ===================== Demo data =====================
+    function seedDemo() {
+      const now = new Date();
+      const ym = now.toISOString().slice(0, 7);
+      const day = (d) => `${ym}-${String(Math.min(d, now.getDate())).padStart(2, '0')}`;
+      const demo = [
+        ['Started with my savings as capital', 100000, 'Owner Capital', 1],
+        ['Loan from market cooperative', 50000, 'Loan Received', 1],
+        ['Sold provisions to customers', 18500, 'Sales Revenue', 1],
+        ['Bought stock from Mile 3 market', 32000, 'Cost of Goods Sold', 1],
+        ['Sold 4 cartons of indomie', 14000, 'Sales Revenue', 2],
+        ['Transport to market', 1500, 'Operating Expenses', 2],
+        ['Sold rice and beans', 26500, 'Sales Revenue', 3],
+        ['Sold drinks and provisions', 22000, 'Sales Revenue', 5],
+        ['NEPA bill for shop', 4500, 'Operating Expenses', 5],
+        ['Restocked beverages', 28000, 'Cost of Goods Sold', 6],
+        ['Sold goods', 31000, 'Sales Revenue', 8],
+        ['Airtime and data', 2000, 'Operating Expenses', 8],
+        ['Sold provisions', 19500, 'Sales Revenue', 9],
+        ['Market levy', 1000, 'Operating Expenses', 9],
+        ['Took money for family use', 10000, 'Owner Drawings', 9],
+        ['Sold 2 bags of rice', 39000, 'Sales Revenue', 10],
+        ['Commission on referral', 3000, 'Other Income', 10],
+        ['Bought goods from supplier', 41000, 'Cost of Goods Sold', 11],
+        ['Sold provisions and drinks', 27500, 'Sales Revenue', 12],
+        ['Loan repayment to cooperative', 10000, 'Loan Repayments', 12],
+        ['Sold goods to bulk customer', 45000, 'Sales Revenue', 15],
+        ['Shop rent contribution', 15000, 'Operating Expenses', 15],
+        ['Sold provisions', 21000, 'Sales Revenue', 16],
+        ['Bought new display fridge', 85000, 'Capital Expenditure', 17],
+        ['Sold drinks', 16500, 'Sales Revenue', 18],
+        ['Restocked provisions', 36000, 'Cost of Goods Sold', 19],
+        ['Sold goods', 29500, 'Sales Revenue', 22],
+        ['Fuel for generator', 3500, 'Operating Expenses', 22],
+        ['Sold provisions', 24000, 'Sales Revenue', 23],
+        ['Sold goods month end rush', 38000, 'Sales Revenue', 26],
+      ];
+      entries = demo
+        .filter(([, , , d]) => d <= now.getDate())
+        .map(([desc, amount, category, d], i) => ({ id: 'demo-' + i, desc, amount, category, date: day(d) }));
+      save();
+      render();
+      toast('Demo data loaded — explore the Statements and Advisor tabs.');
+    }
+
+    // ===================== Voice input (Layer 1) =====================
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = $('mic-btn');
+    let recognizing = false;
+
+    micBtn.addEventListener('click', () => {
+      if (!SR) {
+        toast('Voice input needs Chrome or Edge. Type your transaction instead.');
+        return;
+      }
+      if (recognizing) return;
+      const rec = new SR();
+      rec.lang = 'en-NG';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      recognizing = true;
+      micBtn.classList.add('recording');
+      feedback('Listening… speak your transaction.');
+      rec.onresult = (ev) => {
+        const text = ev.results[0][0].transcript;
+        $('tx-input').value = text;
+        addFromInput();
+      };
+      rec.onerror = (ev) => {
+        feedback(ev.error === 'not-allowed' ? 'Microphone access was blocked.' : 'Could not hear you — try again or type it.', 'err');
+      };
+      rec.onend = () => {
+        recognizing = false;
+        micBtn.classList.remove('recording');
+      };
+      rec.start();
+    });
+
+    // ===================== Photo input — receipt OCR (Layer 1) =====================
+    const photoBtn = $('photo-btn');
+    const photoInput = $('photo-input');
+    const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+
+    photoBtn.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', () => {
+      if (photoInput.files && photoInput.files[0]) {
+        processReceipt(photoInput.files[0]);
+        photoInput.value = '';
+      }
+    });
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('script load failed'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function extractFromReceipt(rawText) {
+      const lines = rawText.split('\n').map((l) => l.trim()).filter(Boolean);
+      const numRe = /(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/g;
+      const parseNums = (s) =>
+        (s.match(numRe) || [])
+          .map((x) => parseFloat(x.replace(/,/g, '')))
+          .filter((n) => n > 0 && n < 1e9);
+
+      let amount = null;
+      // Prefer an explicit total line
+      const totalLine = lines.find((l) => /total|amount due|amt due|balance due|grand/i.test(l) && (l.match(numRe) || []).length);
+      if (totalLine) {
+        const ns = parseNums(totalLine);
+        if (ns.length) amount = Math.max(...ns);
+      }
+      // Fall back to the largest number anywhere on the receipt
+      if (!amount) {
+        const all = lines.flatMap(parseNums);
+        if (all.length) amount = Math.max(...all);
+      }
+      const merchant = lines.find((l) => /[A-Za-z]{3,}/.test(l) && !/total|receipt|invoice|date|tel|cash|thank/i.test(l)) || '';
+      return { amount, merchant: merchant.slice(0, 60) };
+    }
+
+    let ocrWorker = null;
+
+    async function getOcrWorker() {
+      if (ocrWorker) return ocrWorker;
+      if (!window.Tesseract) {
+        feedback('Loading the receipt reader (first time only)…');
+        await loadScript(TESSERACT_CDN);
+      }
+      // Pin every asset to the same CDN — the default language-data host can be slow
+      ocrWorker = await window.Tesseract.createWorker('eng', 1, {
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
+        langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int',
+        logger: (m) => {
+          if (m.status === 'recognizing text') {
+            feedback(`Reading receipt… ${Math.round(m.progress * 100)}%`);
+          } else if (m.status && m.progress < 1) {
+            feedback('Preparing the receipt reader…');
+          }
+        },
+      });
+      return ocrWorker;
+    }
+
+    const withTimeout = (promise, ms) =>
+      Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+    async function processReceipt(file) {
+      photoBtn.disabled = true;
+      photoBtn.classList.add('working');
+      feedback('Reading receipt…');
+      try {
+        const worker = await withTimeout(getOcrWorker(), 90_000);
+        const result = await withTimeout(worker.recognize(file), 60_000);
+        const { amount, merchant } = extractFromReceipt(result.data.text || '');
+        if (!amount) {
+          feedback("Couldn't find an amount on that receipt — type the transaction instead.", 'err');
+          return;
+        }
+        const desc = merchant ? `Bought goods — ${merchant} ${amount}` : `Bought goods (receipt) ${amount}`;
+        $('tx-input').value = desc;
+        $('tx-input').focus();
+        feedback(`We read ${fmt(amount)}${merchant ? ' from ' + merchant : ''} — edit if needed, then press Add.`, 'ok');
+      } catch (err) {
+        feedback('Could not read that image — check your connection and try again, or type it.', 'err');
+      } finally {
+        photoBtn.disabled = false;
+        photoBtn.classList.remove('working');
+      }
+    }
+
+    // Exposed for automated testing of the OCR pipeline
+    window.__finledger = { processReceipt, extractFromReceipt, parseTransaction };
+
+    // ===================== Add flow =====================
+    function feedback(msg, cls = '') {
+      const el = $('add-feedback');
+      el.textContent = msg;
+      el.className = 'add-feedback ' + cls;
+    }
+
+    function addFromInput() {
+      const input = $('tx-input');
+      const text = input.value.trim();
+      if (!text) { feedback('Describe the transaction first — include the amount.', 'err'); input.focus(); return; }
+      const tx = parseTransaction(text);
+      if (!tx) { feedback("Couldn't find an amount. Include a number, e.g. \"Sold rice 25000\" or \"Bought stock 25k\".", 'err'); input.focus(); return; }
+      entries.push(tx);
+      save();
+      render();
+      input.value = '';
+      feedback(`Recorded: ${fmt(tx.amount)} — ${tx.category}. (You can change the category in the ledger.)`, 'ok');
+    }
+
+    $('add-btn').addEventListener('click', addFromInput);
+    $('tx-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addFromInput(); });
+
+    // ===================== Tabs =====================
+    const tabs = [['tab-ledger', 'panel-ledger'], ['tab-report', 'panel-report'], ['tab-advisor', 'panel-advisor']];
+    tabs.forEach(([tabId, panelId]) => {
+      $(tabId).addEventListener('click', () => {
+        tabs.forEach(([t, p]) => {
+          $(t).setAttribute('aria-selected', String(t === tabId));
+          $(p).hidden = p !== panelId;
+        });
+      });
+    });
+
+    // ===================== Misc =====================
+    let toastTimer;
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+    }
+
+    $('seed-btn').addEventListener('click', seedDemo);
+    $('seed-btn-2').addEventListener('click', seedDemo);
+    $('clear-btn').addEventListener('click', () => {
+      if (!entries.length) return;
+      entries = [];
+      save();
+      render();
+      toast('Ledger cleared.');
+    });
+
+    $('pdf-btn').addEventListener('click', () => window.print());
+
+    render();
+  </script>
+</body>
+</html>

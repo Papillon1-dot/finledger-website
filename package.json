@@ -1,0 +1,13 @@
+{
+  "name": "finledger-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinLedger waitlist landing page + signup API (zero dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
