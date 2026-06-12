@@ -1056,8 +1056,48 @@
   </footer>
 
   <script>
-    // Signups are handled by the bundled backend (server.js) at this endpoint.
-    const WAITLIST_ENDPOINT = '/api/waitlist';
+    // ===== Waitlist via EmailJS =====
+    // Every signup lands in your Gmail inbox. The optional backend at
+    // /api/waitlist (server.js) is used as a fallback when available.
+    const EMAILJS = {
+      serviceId: 'service_ouiwu9n',
+      templateId: 'template_9wlqxlt',
+      publicKey: 'IRTmoNvdqyH61ytuC',
+    };
+    const SEEN_KEY = 'finledger-waitlist-joined';
+
+    async function sendViaEmailJS(email) {
+      if (EMAILJS.templateId.includes('PASTE')) return false;
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS.serviceId,
+          template_id: EMAILJS.templateId,
+          user_id: EMAILJS.publicKey,
+          template_params: {
+            // Fields for a custom template — plus name/title/message so the
+            // default "Contact Us" template shows the signup too.
+            email,
+            source: 'FinLedger landing page',
+            time: new Date().toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }),
+            name: email,
+            title: 'FinLedger waitlist signup',
+            message: `New FinLedger waitlist signup: ${email}`,
+          },
+        }),
+      }).catch(() => null);
+      return !!(res && res.ok);
+    }
+
+    async function sendViaBackend(email) {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, source: 'finledger-landing' }),
+      }).catch(() => null);
+      return !!(res && res.ok);
+    }
 
     document.querySelectorAll('form[data-waitlist]').forEach((form) => {
       const msgEl = form.parentElement.querySelector('.form-msg');
@@ -1072,7 +1112,7 @@
         // Honeypot: silently drop bot submissions
         if (form.querySelector('.hp-field').value) return;
 
-        const email = input.value.trim();
+        const email = input.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           msgEl.className = 'form-msg error';
           msgEl.textContent = 'Please enter a valid email address.';
@@ -1080,28 +1120,30 @@
           return;
         }
 
+        // Same browser, same email — don't send a duplicate notification
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch {}
+        if (seen.includes(email)) {
+          form.style.display = 'none';
+          msgEl.className = 'form-msg success';
+          msgEl.textContent = "You're already on the list — we'll be in touch soon!";
+          return;
+        }
+
         button.disabled = true;
         const originalText = button.innerHTML;
         button.innerHTML = 'Joining…';
 
-        try {
-          const res = await fetch(WAITLIST_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ email, source: 'finledger-landing' }),
-          }).catch(() => null);
-          if (!res) throw new Error('');
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || '');
+        const delivered = (await sendViaEmailJS(email)) || (await sendViaBackend(email));
 
+        if (delivered) {
+          try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen, email])); } catch {}
           form.style.display = 'none';
           msgEl.className = 'form-msg success';
-          msgEl.textContent = data.duplicate
-            ? "You're already on the list — we'll be in touch soon!"
-            : "You're on the list! We'll email you when early access opens.";
-        } catch (err) {
+          msgEl.textContent = "You're on the list! We'll email you when early access opens.";
+        } else {
           msgEl.className = 'form-msg error';
-          msgEl.textContent = err.message || 'Something went wrong. Please try again in a moment.';
+          msgEl.textContent = 'Something went wrong. Please try again in a moment.';
           button.disabled = false;
           button.innerHTML = originalText;
         }
