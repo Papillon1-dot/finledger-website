@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23159267'/%3E%3Cstop offset='1' stop-color='%23D4AF37'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='44' height='44' rx='11' fill='%230A0E14'/%3E%3Crect x='2' y='2' width='44' height='44' rx='11' fill='none' stroke='url(%23g)' stroke-width='2'/%3E%3Ctext x='24' y='31' font-family='Georgia,serif' font-size='18' font-weight='700' fill='url(%23g)' text-anchor='middle'%3EEI%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%23F4F1EA'/%3E%3Cpolygon points='15,12 33,12 37,31 11,31' fill='%23221D18'/%3E%3Ctext x='24' y='27' font-family='Georgia,serif' font-size='13' font-weight='700' fill='%23F4F1EA' text-anchor='middle'%3EE%3C/text%3E%3Crect x='12' y='34.5' width='24' height='2.6' rx='1.2' fill='%23D4AF37'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0A0E14;
@@ -378,6 +378,16 @@
     }
     .tag:hover { background: rgba(212, 175, 55, 0.2); transform: scale(1.05); }
 
+    /* Facility illustration */
+    .facility { position: relative; padding: 0; overflow: hidden; background: var(--bg-raised); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .facility-scene { position: relative; width: 100%; height: 340px; }
+    .facility-scene svg { display: block; width: 100%; height: 100%; }
+    .facility-copy { position: relative; text-align: center; padding: 40px 24px 60px; margin-top: -36px; }
+    .facility-copy .eyebrow { margin-bottom: 10px; }
+    .facility-copy h2 { margin-bottom: 14px; }
+    .facility-copy p { color: var(--text-muted); max-width: 640px; margin: 0 auto; font-size: 1.0625rem; }
+    @media (max-width: 720px) { .facility-scene { height: 220px; } .facility-copy { margin-top: -24px; padding-top: 24px; } }
+
     /* Mission / Vision */
     .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
     .mv-card {
@@ -543,6 +553,8 @@
     .final-cta .container { position: relative; }
 
     footer { border-top: 1px solid var(--border); padding: 40px 0; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--text); margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+    .footer-brand svg { flex-shrink: 0; }
     .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .footer-inner p, .footer-inner a { font-size: 0.875rem; color: var(--text-faint); }
     .footer-inner a:hover { color: var(--text-muted); }
@@ -599,16 +611,11 @@
   <nav class="nav" aria-label="Main navigation">
     <a href="#" class="logo" aria-label="EMEDOM INDUSTRIES LIMITED home">
       <span class="logo-mark" aria-hidden="true">
-        <svg width="38" height="38" viewBox="0 0 48 48">
-          <defs>
-            <linearGradient id="eiGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#18A574"/>
-              <stop offset="1" stop-color="#D4AF37"/>
-            </linearGradient>
-          </defs>
-          <rect x="2" y="2" width="44" height="44" rx="11" fill="#0F1420"/>
-          <rect x="2.5" y="2.5" width="43" height="43" rx="10.5" fill="none" stroke="url(#eiGrad)" stroke-width="1.4"/>
-          <text x="24" y="31" font-family="Georgia, serif" font-size="17" font-weight="700" fill="url(#eiGrad)" text-anchor="middle">EI</text>
+        <svg width="40" height="40" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="18" fill="#F4F1EA"/>
+          <polygon points="32,26 68,26 78,64 22,64" fill="#221D18"/>
+          <text x="50" y="56" font-family="'Playfair Display', Georgia, serif" font-size="25" font-weight="700" fill="#F4F1EA" text-anchor="middle">E</text>
+          <rect x="24" y="72" width="52" height="5" rx="1.5" fill="#D4AF37"/>
         </svg>
       </span>
       <span>EMEDOM<small>INDUSTRIES LIMITED</small></span>
@@ -616,6 +623,7 @@
     <div class="nav-links">
       <a href="#about">About</a>
       <a href="#services">Services</a>
+      <a href="#facility">Facility</a>
       <a href="#mission">Mission</a>
       <a href="#leadership">Leadership</a>
       <a href="#faq">FAQ</a>
@@ -629,6 +637,7 @@
     <div class="nav-menu" id="nav-menu" hidden>
       <a href="#about">About</a>
       <a href="#services">Services</a>
+      <a href="#facility">Facility</a>
       <a href="#mission">Mission &amp; Vision</a>
       <a href="#why">Why EMEDOM</a>
       <a href="#leadership">Leadership</a>
@@ -779,6 +788,80 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Facility illustration -->
+  <section class="facility" id="facility" aria-labelledby="facility-title">
+    <div class="facility-scene" aria-hidden="true">
+      <svg viewBox="0 0 1400 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" role="img" aria-label="Illustration of an industrial facility skyline with storage tanks, factory buildings, smokestacks and palm trees">
+        <defs>
+          <radialGradient id="facilityGlow" cx="50%" cy="12%" r="75%">
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.20"/>
+            <stop offset="45%" stop-color="#18A574" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#0A0E14" stop-opacity="0"/>
+          </radialGradient>
+          <g id="palmTree">
+            <path d="M0,0 C -5,-32 3,-62 9,-92" fill="none" stroke="#151C2A" stroke-width="7" stroke-linecap="round"/>
+            <path d="M9,-92 C -22,-97 -48,-86 -64,-64" fill="none" stroke="#151C2A" stroke-width="6" stroke-linecap="round"/>
+            <path d="M9,-92 C -17,-108 -38,-118 -58,-117" fill="none" stroke="#151C2A" stroke-width="6" stroke-linecap="round"/>
+            <path d="M9,-92 C 3,-114 8,-134 2,-152" fill="none" stroke="#151C2A" stroke-width="6" stroke-linecap="round"/>
+            <path d="M9,-92 C 27,-110 48,-114 63,-106" fill="none" stroke="#151C2A" stroke-width="6" stroke-linecap="round"/>
+            <path d="M9,-92 C 30,-97 53,-88 68,-66" fill="none" stroke="#151C2A" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <g id="storageTank">
+            <rect x="-45" y="-100" width="90" height="100" rx="4" fill="#161D2C"/>
+            <ellipse cx="0" cy="-100" rx="45" ry="14" fill="#1B2333"/>
+            <rect x="-45" y="-46" width="90" height="4" fill="#0A0E14" opacity="0.5"/>
+            <rect x="-45" y="-16" width="90" height="4" fill="#0A0E14" opacity="0.5"/>
+          </g>
+          <g id="smokeStack">
+            <rect x="-11" y="-190" width="22" height="190" fill="#161D2C"/>
+            <circle cx="0" cy="-200" r="14" fill="#D4AF37" opacity="0.10"/>
+            <circle cx="8" cy="-224" r="19" fill="#D4AF37" opacity="0.07"/>
+            <circle cx="-6" cy="-250" r="24" fill="#D4AF37" opacity="0.05"/>
+          </g>
+        </defs>
+
+        <rect width="1400" height="300" fill="url(#facilityGlow)"/>
+
+        <use href="#storageTank" transform="translate(1040,298) scale(0.85)"/>
+        <use href="#storageTank" transform="translate(1110,298) scale(1.05)"/>
+        <use href="#storageTank" transform="translate(1185,298) scale(0.75)"/>
+
+        <rect x="760" y="120" width="220" height="178" fill="#161D2C"/>
+        <rect x="760" y="108" width="220" height="14" fill="#1B2333"/>
+        <g fill="#D4AF37" opacity="0.22">
+          <rect x="785" y="150" width="16" height="20"/><rect x="820" y="150" width="16" height="20"/><rect x="855" y="150" width="16" height="20"/><rect x="890" y="150" width="16" height="20"/><rect x="925" y="150" width="16" height="20"/>
+          <rect x="785" y="190" width="16" height="20"/><rect x="820" y="190" width="16" height="20"/><rect x="855" y="190" width="16" height="20"/><rect x="890" y="190" width="16" height="20"/><rect x="925" y="190" width="16" height="20"/>
+          <rect x="785" y="230" width="16" height="20"/><rect x="820" y="230" width="16" height="20"/><rect x="855" y="230" width="16" height="20"/><rect x="890" y="230" width="16" height="20"/><rect x="925" y="230" width="16" height="20"/>
+        </g>
+
+        <use href="#smokeStack" transform="translate(650,298) scale(1)"/>
+        <use href="#smokeStack" transform="translate(690,298) scale(0.8)"/>
+
+        <polygon points="420,150 510,105 600,150" fill="#161D2C"/>
+        <rect x="420" y="150" width="180" height="148" fill="#161D2C"/>
+        <g fill="#D4AF37" opacity="0.2">
+          <rect x="440" y="185" width="14" height="18"/><rect x="470" y="185" width="14" height="18"/><rect x="500" y="185" width="14" height="18"/><rect x="530" y="185" width="14" height="18"/><rect x="560" y="185" width="14" height="18"/>
+          <rect x="440" y="220" width="14" height="18"/><rect x="470" y="220" width="14" height="18"/><rect x="500" y="220" width="14" height="18"/><rect x="530" y="220" width="14" height="18"/><rect x="560" y="220" width="14" height="18"/>
+        </g>
+
+        <use href="#storageTank" transform="translate(230,298) scale(1.1)"/>
+        <use href="#storageTank" transform="translate(330,298) scale(0.75)"/>
+
+        <use href="#palmTree" transform="translate(70,300) scale(1.1)"/>
+        <use href="#palmTree" transform="translate(150,300) scale(0.8)"/>
+        <use href="#palmTree" transform="translate(1270,300) scale(1)"/>
+        <use href="#palmTree" transform="translate(1340,300) scale(0.85)"/>
+
+        <rect x="0" y="296" width="1400" height="4" fill="#D4AF37" opacity="0.32"/>
+      </svg>
+    </div>
+    <div class="container facility-copy reveal">
+      <p class="eyebrow">Our Facility</p>
+      <h2 id="facility-title">Rooted in Nigeria's Soil, Engineered for Industry</h2>
+      <p>From the tank farm to the processing floor, every stage of production reflects one standard: precision, safety and consistency — the foundation of every product that carries the EMEDOM name.</p>
     </div>
   </section>
 
@@ -1010,13 +1093,24 @@
 
   <!-- Footer -->
   <footer>
-    <div class="container footer-inner">
-      <p>&copy; 2026 EMEDOM INDUSTRIES LIMITED. Registered in Nigeria under the Companies and Allied Matters Act, 2020. All rights reserved.</p>
-      <div class="footer-links">
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#leadership">Leadership</a>
-        <a href="https://wa.me/2349162771042" target="_blank" rel="noopener">WhatsApp</a>
+    <div class="container">
+      <div class="footer-brand">
+        <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+          <rect width="100" height="100" rx="18" fill="#F4F1EA"/>
+          <polygon points="32,26 68,26 78,64 22,64" fill="#221D18"/>
+          <text x="50" y="56" font-family="'Playfair Display', Georgia, serif" font-size="25" font-weight="700" fill="#F4F1EA" text-anchor="middle">E</text>
+          <rect x="24" y="72" width="52" height="5" rx="1.5" fill="#D4AF37"/>
+        </svg>
+        EMEDOM INDUSTRIES LIMITED
+      </div>
+      <div class="footer-inner">
+        <p>&copy; 2026 EMEDOM INDUSTRIES LIMITED. Registered in Nigeria under the Companies and Allied Matters Act, 2020. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <a href="#leadership">Leadership</a>
+          <a href="https://wa.me/2349162771042" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
       </div>
     </div>
   </footer>
